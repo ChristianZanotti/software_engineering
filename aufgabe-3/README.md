@@ -81,7 +81,7 @@ Voraussetzung ist nur Go ≥ 1.22. Es gibt keine externen Abhängigkeiten.
 - Ein Test bewertet **alle 2 598 960** möglichen 5-Karten-Hände mit H2 und H3.
 - Akzeptanz: Beide liefern für jede Hand dasselbe Ergebnis (Kategorie und Tie-Break), und die Häufigkeiten entsprechen den bekannten Werten:
   Royal Flush 4, Straight Flush 36, Poker 624, Full House 3 744, Flush 5 108, Straße 10 200, Drilling 54 912, Zwei Paare 123 552, Ein Paar 1 098 240, High Card 1 302 540.
-- Benchmarks `BenchmarkH5_VariantA` (H2) und `BenchmarkH5_VariantB` (H3) messen die Laufzeit über dieselben Hände. Ergebnisse und Einordnung stehen unten unter „Design-Notizen“.
+- Benchmarks `BenchmarkH5_VariantA` (H2) und `BenchmarkH5_VariantB` (H3) messen die Laufzeit über dieselben Hände. Ergebnisse und Einordnung stehen in [`VERGLEICH.md`](VERGLEICH.md).
 
 ### H6 Gewinnwahrscheinlichkeit
 - `func CalcWinProb(playerCards, talon []Card, noOfPlayers int) (float32, error)` liefert einen Wert zwischen 0 und 1.
@@ -133,25 +133,8 @@ Voraussetzung ist nur Go ≥ 1.22. Es gibt keine externen Abhängigkeiten.
 | H7 | ✅ | `internal/handler/handler.go`, `main.go` | `TestH7_*` |
 | H8 | ✅ | `frontend/` | manuell |
 
-## Design-Notizen: Gruppieren vs. Zähltabelle
+## Weitere Dokumente
 
-Gemessen auf einem i9-13900H mit Go 1.27 (`go test -bench . ./internal/eval`):
-
-| | Gruppieren (H2, `SimpleEvaluator`) | Zähltabelle (H3, `ArrayEvaluator`) |
-|---|---|---|
-| Idee | Ränge sortieren, gleiche Ränge gruppieren; das Muster der Gruppengrößen bestimmt die Kategorie | Karten in `cardsCalculator[5][14]` zählen und die Kategorie an Zeilen- und Spaltensummen ablesen |
-| Korrektheit | alle 2 598 960 Hände identisch bewertet, Häufigkeiten stimmen | identisch |
-| Alle 2 598 960 Hände | ≈ 0,13 s (≈ 48 ns pro Hand) | ≈ 0,52 s (≈ 200 ns pro Hand) |
-| Allokationen pro Bewertung | 0 | 0 |
-| `CalcWinProb` (100 000 Spiele, 6 Spieler) | ≈ 0,12 s | ≈ 0,32 s |
-| Lesbarkeit | kompakt, aber man muss die Muster-Logik kennen | jede Regel ist eine eigene `is…`-Methode und direkt an der Tabelle nachvollziehbar |
-| Erweiterbarkeit | neue Regel = neues Gruppenmuster | neue Regel = neue `is…`-Methode; die Tabelle liefert Farb- und Rangsummen gleichzeitig |
-
-**Fazit:** Beide liefern exakt dieselben Ergebnisse, Kicker eingeschlossen. Die Zähltabelle ist leichter zu lesen
-und zu prüfen und bleibt deshalb Standard. Das Gruppieren ist schneller (≈ 4× bei der reinen Bewertung,
-≈ 2,5–3× in `CalcWinProb`), weil es keine 70-Felder-Tabelle füllen und mehrfach durchlaufen muss und Straßen
-ohne Umweg über einen String erkennt. Sollte die Simulation zu langsam werden, lässt sie sich mit
-`Simulator{Evaluator: eval.SimpleEvaluator{}}` umstellen.
-
-Referenzwerte `CalcWinProb` (100 000 Spiele, fester Seed): A♠ A♥ gegen 1 Gegner 0,853 · 7♣ 2♦ gegen 1 Gegner 0,348 ·
-A♠ A♥ gegen 5 Gegner 0,493 · A♠ K♠ gegen 9 Gegner 0,206.
+- [`VERGLEICH.md`](VERGLEICH.md): Vergleich der beiden Bewertungs-Implementierungen (ohne / mit 2-dim. Array): Vorgehen, Messwerte, Bewertung, Fazit
+- [`PROMPTS.md`](PROMPTS.md): die Prompts, mit denen das Projekt entwickelt wurde
+- [`docs/tafelbild.jpg`](docs/tafelbild.jpg): ursprüngliche Aufgabenstellung
