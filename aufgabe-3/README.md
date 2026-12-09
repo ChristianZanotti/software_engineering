@@ -10,12 +10,12 @@ Tests tragen die Anforderungs-ID im Namen (z. B. `TestH3_StraightWithLowAce`).
 Grundlage: Tafelbild + Folien „Bewertung einer Hand nach Texas Hold'em Regeln“ (2026-11-30). Tafeltext:
 
 > **Aufgabe 3: Texas Hold'em Backend in Go** (5 Punkte)
-> – Variante ohne 2-dim. Array / mit 2-d. Array + Vergleich  B.P. (→ VL)
+> – Variante ohne 2-dim. Array / mit 2-d. Array + Vergleich  3P (→ VL)
 > – calcWinProb(↓ playerCards, ↓ talon, ↓ noOfPlayers) ↑ 0..1 (float)  2P
 
 | Tafel | Inhalt | Punkte | Anforderungen |
 |---|---|---|---|
-| Variante ohne / mit 2-dim. Array + Vergleich | Handbewertung zweimal implementieren und vergleichen | 3 | H1–H5 |
+| Variante ohne / mit 2-dim. Array + Vergleich (→ VL) | Handbewertung zweimal implementieren und vergleichen; die 2-dim. Variante wie in der Vorlesung (Folien) | 3 | H1–H5 |
 | `calcWinProb(playerCards, talon, noOfPlayers) → 0..1 (float)` | Gewinnwahrscheinlichkeit | 2 | H6 |
 | (Zusatz) | kleine Web-Oberfläche, vom Backend getrennt | – | H7, H8 |
 
@@ -120,8 +120,7 @@ Keine externen Abhängigkeiten, nur Go ≥ 1.22 (Standardbibliothek).
 - **Split Pot** zählt anteilig (1/k).
 - **Rückgabetyp** `float32`, wie „float“ an der Tafel.
 
-## Offener Punkt
-- **„B.P. (→ VL)“** an der Tafel: Bedeutung unklar (Bonuspunkte? Beispiel in der Vorlesung?). Ändert den Umfang nicht, beide Varianten werden umgesetzt.
+- **„B.P. (→ VL)“** an der Tafel = **3 Punkte**, „→ VL“ = wie in der Vorlesung (Folien). Zusammen mit den 2 Punkten für `calcWinProb` ergibt das die 5 Punkte der Aufgabe.
 
 ## Umsetzungsstatus
 
