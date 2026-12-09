@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Texas Hold'em – Gewinnrechner</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <span class="brand">♠ Texas Hold'em</span>
+    <span id="apiStatus" class="api-status" title="Verbindung zum Backend">Backend …</span>
+  </header>
+
+  <main class="container">
+    <section class="tiles">
+      <div class="tile tile-blue">
+        <div class="tile-label">Gewinnwahrscheinlichkeit</div>
+        <div class="tile-value" id="winProb">–</div>
+        <div class="tile-sub" id="winProbSub">2 eigene Karten wählen</div>
+      </div>
+      <div class="tile tile-green">
+        <div class="tile-label">Beste Hand</div>
+        <div class="tile-value" id="handVal">–</div>
+        <div class="tile-sub mini-cards" id="bestCards">ab 5 Karten</div>
+      </div>
+      <div class="tile tile-purple">
+        <div class="tile-label">Variante A / B</div>
+        <div class="tile-value small" id="variants">–</div>
+        <div class="tile-sub" id="variantsSub">ohne / mit 2-dim. Array</div>
+      </div>
+    </section>
+
+    <section class="panel table-panel">
+      <div class="zones">
+        <div class="zone" data-zone="player">
+          <h2>Meine Karten <span class="hint">(2)</span></h2>
+          <div class="slots" id="playerSlots"></div>
+        </div>
+        <div class="zone" data-zone="talon">
+          <h2>Talon <span class="hint">(Flop · Turn · River)</span></h2>
+          <div class="slots" id="talonSlots"></div>
+        </div>
+      </div>
+      <div class="controls">
+        <label class="players">Spieler
+          <button type="button" class="btn-icon" id="playersMinus" aria-label="weniger Spieler">−</button>
+          <input type="number" id="players" min="2" max="10" value="2">
+          <button type="button" class="btn-icon" id="playersPlus" aria-label="mehr Spieler">+</button>
+        </label>
+        <button type="button" class="btn" id="dealBtn">Zufällig austeilen</button>
+        <button type="button" class="btn" id="nextBtn">Nächste Karte</button>
+        <button type="button" class="btn btn-ghost" id="resetBtn">Zurücksetzen</button>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Karten wählen <span class="hint" id="pickHint"></span></h2>
+      <div class="deck" id="deck"></div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>

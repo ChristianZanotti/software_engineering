@@ -1,0 +1,140 @@
+:root {
+  --nav: #2c3e50;
+  --nav-text: #ecf0f1;
+  --bg: #eef2f5;
+  --card: #ffffff;
+  --text: #2c3e50;
+  --muted: #7f8c8d;
+  --line: #e3e8ec;
+  --primary: #3498db;
+  --success: #27ae60;
+  --danger: #e74c3c;
+  --red-suit: #d63031;
+  --radius: 10px;
+  --shadow: 0 4px 18px rgba(44, 62, 80, .08);
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.45;
+}
+
+/* ---------- Navigation ---------- */
+.topbar {
+  background: var(--nav);
+  color: var(--nav-text);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 2rem;
+  min-height: 64px;
+  box-shadow: 0 2px 10px rgba(0,0,0,.15);
+}
+.brand { color: #fff; font-weight: 700; font-size: 1.5rem; }
+.api-status { font-size: .9rem; padding: .3rem .7rem; border-radius: 999px; background: rgba(255,255,255,.1); }
+.api-status.ok { background: rgba(39,174,96,.35); }
+.api-status.err { background: rgba(231,76,60,.5); }
+
+.container { max-width: 1200px; margin: 2rem auto; padding: 0 1rem; display: grid; gap: 1.5rem; }
+
+.panel {
+  background: var(--card);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 1.5rem 2rem;
+}
+h2 { margin: 0 0 1rem; font-size: 1.15rem; }
+.hint { color: var(--muted); font-weight: 400; font-size: .9rem; }
+
+/* ---------- Kacheln ---------- */
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.5rem; }
+.tile {
+  color: #fff;
+  border-radius: var(--radius);
+  padding: 1.4rem 1.6rem;
+  box-shadow: var(--shadow);
+  min-height: 140px;
+}
+.tile-blue   { background: linear-gradient(135deg, #3498db, #2c6fb0); }
+.tile-green  { background: linear-gradient(135deg, #2ecc71, #1e8f56); }
+.tile-purple { background: linear-gradient(135deg, #9b59b6, #6c3483); }
+.tile-label { font-size: .9rem; opacity: .9; text-transform: uppercase; letter-spacing: .04em; }
+.tile-value { font-size: 2.4rem; font-weight: 700; margin: .25rem 0; }
+.tile-value.small { font-size: 1.3rem; }
+.tile-sub { font-size: .95rem; opacity: .9; min-height: 1.5em; }
+.tile.busy .tile-value { opacity: .5; }
+
+/* ---------- Tisch ---------- */
+.zones { display: flex; flex-wrap: wrap; gap: 2rem; }
+.zone {
+  border: 2px dashed var(--line);
+  border-radius: var(--radius);
+  padding: 1rem 1.2rem;
+  cursor: pointer;
+  transition: border-color .15s, background .15s;
+}
+.zone.active { border-color: var(--primary); background: rgba(52,152,219,.06); }
+.zone h2 { margin-bottom: .7rem; }
+.slots { display: flex; gap: .6rem; }
+.slot {
+  width: 64px; height: 90px;
+  border-radius: 8px;
+  border: 2px dashed #cfd8dc;
+  background: #f7f9fa;
+}
+
+.controls { display: flex; flex-wrap: wrap; align-items: center; gap: .8rem; margin-top: 1.5rem; }
+.players { display: flex; align-items: center; gap: .4rem; font-weight: 600; margin-right: .8rem; }
+.players input { width: 3.5rem; padding: .45rem; text-align: center; font-size: 1rem; border: 1px solid var(--line); border-radius: 6px; }
+.btn, .btn-icon {
+  border: 0; border-radius: 6px; cursor: pointer; font-size: .98rem;
+  background: var(--primary); color: #fff; padding: .55rem 1rem;
+}
+.btn:hover, .btn-icon:hover { filter: brightness(1.08); }
+.btn-icon { padding: .4rem .75rem; font-weight: 700; }
+.btn-ghost { background: #ecf0f1; color: var(--text); }
+
+/* ---------- Karten ---------- */
+.pcard {
+  width: 64px; height: 90px;
+  border-radius: 8px;
+  background: #fff;
+  border: 1px solid #cfd8dc;
+  box-shadow: 0 2px 6px rgba(0,0,0,.08);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  font-weight: 700; font-size: 1.35rem; line-height: 1.1;
+  color: #222; cursor: pointer; user-select: none;
+  transition: transform .1s, opacity .15s;
+}
+.pcard .suit { font-size: 1.5rem; }
+.pcard.red { color: var(--red-suit); }
+.pcard:hover { transform: translateY(-3px); }
+.pcard.used { opacity: .18; cursor: default; transform: none; }
+.slots .pcard { cursor: pointer; }
+.slots .pcard:hover { outline: 2px solid var(--danger); }
+
+.deck { display: grid; grid-template-columns: repeat(13, 64px); gap: .5rem; overflow-x: auto; padding-bottom: .3rem; }
+
+.mini-cards span { display: inline-block; background: rgba(255,255,255,.92); color: #222; border-radius: 4px; padding: 0 .35rem; margin-right: .25rem; font-weight: 700; }
+.mini-cards span.red { color: var(--red-suit); }
+
+/* ---------- Toast ---------- */
+.toast {
+  position: fixed; bottom: 1.5rem; left: 50%; transform: translateX(-50%) translateY(150%);
+  background: var(--nav); color: #fff; padding: .75rem 1.25rem; border-radius: 8px;
+  box-shadow: var(--shadow); transition: transform .25s; max-width: 90vw;
+}
+.toast.show { transform: translateX(-50%) translateY(0); }
+.toast.error { background: var(--danger); }
+
+@media (max-width: 700px) {
+  .topbar { padding: 0 1rem; }
+  .panel { padding: 1.2rem; }
+  .pcard, .slot { width: 48px; height: 68px; font-size: 1.05rem; }
+  .pcard .suit { font-size: 1.15rem; }
+  .deck { grid-template-columns: repeat(13, 48px); }
+}
