@@ -90,7 +90,7 @@ Keine externen Abhängigkeiten, nur Go ≥ 1.22 (Standardbibliothek).
 ### H6 `calcWinProb(playerCards, talon, noOfPlayers)` → `float32` 0..1 (2 P)
 - Signatur: `func CalcWinProb(playerCards, talon []Card, noOfPlayers int) (float32, error)`.
 - Eingaben: genau 2 playerCards, 0/3/4/5 talon-Karten, `noOfPlayers` 2–10 (inkl. eigener Spieler), keine doppelten Karten, sonst Fehler `ErrValidation`.
-- Verfahren: **Monte-Carlo-Simulation**: fehlende talon-Karten und die Hole Cards der Gegner werden zufällig aus dem Restdeck gezogen, Standard 100 000 Durchläufe (Zufallsquelle injizierbar für deterministische Tests).
+- Verfahren: **Monte-Carlo-Simulation**: fehlende talon-Karten und die Hole Cards der Gegner werden zufällig aus dem Restdeck gezogen, Standard 100 000 Durchläufe (Zufallsquelle injizierbar für deterministische Tests; parallel in 16 festen Teilen, Ergebnis bei gleichem Seed identisch).
 - Wertung: Sieg = 1, Unentschieden mit k Spielern = 1/k (Split Pot), Niederlage = 0.
 - Akzeptanz:
   - Ergebnis immer in `[0, 1]`.
@@ -101,14 +101,16 @@ Keine externen Abhängigkeiten, nur Go ≥ 1.22 (Standardbibliothek).
 
 ### H7 HTTP-API (Backend, eigenständig)
 - `POST /api/evaluate` `{ "cards": ["AS","KS",…] }` (5–7 Karten) → `{ "handVal": "FLUSH", "best": [...], "variantA": "...", "variantB": "..." }`
-- `POST /api/compare` `{ "a": [...], "b": [...] }` → `{ "winner": "a" | "b" | "tie", "handValA": ..., "handValB": ... }`
+- `POST /api/compare` `{ "a": [...], "b": [...] }` (je 5–7 Karten) → `{ "winner": "a" | "b" | "tie", "handValA": ..., "handValB": ..., "bestA": [...], "bestB": [...] }`
 - `POST /api/winprob` `{ "playerCards": [...], "talon": [...], "noOfPlayers": 4 }` → `{ "winProb": 0.312 }`
 - Fehlerhafte Eingabe → 400 mit deutscher Fehlermeldung `{ "error": "…" }`. CORS erlaubt, damit das Frontend separat laufen kann.
 
 ### H8 Web-Oberfläche (Frontend, getrennt vom Backend)
 - Eigener Ordner `frontend/`, reines HTML/CSS/JS, spricht **nur** über die API (H7).
 - Kartenauswahl per Klick (52 Karten), Zuordnung zu „Meine Karten“ (2) und „Talon“ (0–5), Spielerzahl 2–10.
-- Anzeige: beste Hand + `HandVal` (beide Varianten), Gewinnwahrscheinlichkeit in %.
+- Komfort: „Zufällig austeilen“ (2 + Flop), „Nächste Karte“ (Preflop → Flop → Turn → River), „Zurücksetzen“; Karte im Platz anklicken = entfernen.
+- Anzeige: beste Hand + `HandVal` (beide Varianten), Gewinnwahrscheinlichkeit in %; Berechnung automatisch bei jeder Änderung.
+- Ist das Backend nicht erreichbar, zeigt die Kopfzeile das an.
 
 ---
 
@@ -123,9 +125,35 @@ Keine externen Abhängigkeiten, nur Go ≥ 1.22 (Standardbibliothek).
 
 ## Umsetzungsstatus
 
-| ID | Status |
-|---|---|
-| H1–H8 | offen |
+| ID | Status | Umsetzung | Tests |
+|---|---|---|---|
+| H1 | ✅ | `internal/card/card.go`, `internal/eval/handval.go`, `hand.go` | `TestH1_*` |
+| H2 | ✅ | `internal/eval/simple.go` (`SimpleEvaluator`) | `TestH3_SlideExamples` (beide Varianten) |
+| H3 | ✅ | `internal/eval/array.go` (`ArrayEvaluator`, `cardsCalculator`) | `TestH3_SlideExamples` |
+| H4 | ✅ | `Hand.Compare`, `Score.Compare`, `BestHand` | `TestH4_*` |
+| H5 | ✅ | Vollaufzählung + Benchmarks in `internal/eval/eval_test.go` | `TestH5_AllHandsBothVariantsAgree`, `BenchmarkH5_*` |
+| H6 | ✅ | `internal/prob/winprob.go` (`CalcWinProb`) | `TestH6_*` |
+| H7 | ✅ | `internal/handler/handler.go`, `main.go` | `TestH7_*` |
+| H8 | ✅ | `frontend/` | manuell |
 
 ## Vergleich der Varianten
-*(wird nach Umsetzung von H5 ausgefüllt)*
+
+Gemessen auf einem i9-13900H, Go 1.27 (`go test -bench . ./internal/eval`):
+
+| | Variante A – ohne 2-dim. Array | Variante B – mit 2-dim. Array |
+|---|---|---|
+| Idee | Ränge sortieren, Gruppen gleicher Ränge bilden, Muster der Gruppengrößen (4-1, 3-2, 3-1-1, …) bestimmt die Kategorie (Norvig) | Karten in `cardsCalculator[5][14]` zählen, Kategorie an Zeilen-/Spaltensummen ablesen (Folien) |
+| Korrektheit | alle 2 598 960 Hände identisch bewertet, Häufigkeiten stimmen | ← gleich |
+| Laufzeit alle 2 598 960 Hände | ≈ 0,13 s (≈ 48 ns/Hand) | ≈ 0,52 s (≈ 200 ns/Hand) |
+| Speicher je Bewertung | 0 Allokationen | 0 Allokationen |
+| `calcWinProb` (100 000 Spiele, 6 Spieler) | ≈ 0,12 s | ≈ 0,32 s |
+| Lesbarkeit | kompakt, aber die Muster-Logik muss man „kennen“ | sehr anschaulich: jede Regel ist eine eigene kleine Methode (`isPoker`, `isFlush`, …), direkt aus der Tabelle ablesbar |
+| Erweiterbarkeit | neue Regeln = neues Gruppenmuster | neue Regeln = neue `is…`-Methode; die Tabelle liefert Farb- **und** Rangsummen gleichzeitig |
+
+**Fazit:** Beide Varianten liefern exakt dieselben Ergebnisse (inkl. Kicker). Variante B ist didaktisch klarer und
+näher an den Regeln formuliert. Variante A ist schneller (≈ 4× bei der reinen Bewertung, ≈ 2,5–3× in `calcWinProb`), weil sie kein 70-Felder-Array füllen und
+mehrfach durchlaufen muss und Straßen ohne String-Aufbau erkennt. Standard im Backend ist Variante B (Aufgabe),
+für `calcWinProb` ließe sich A per `Simulator{Evaluator: eval.SimpleEvaluator{}}` einsetzen.
+
+Kontrollwerte `calcWinProb` (100 000 Spiele, Seed fest): A♠ A♥ gegen 1 Gegner 0,853 · 7♣ 2♦ gegen 1 Gegner 0,348 ·
+A♠ A♥ gegen 5 Gegner 0,493 · A♠ K♠ gegen 9 Gegner 0,206.
