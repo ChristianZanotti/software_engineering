@@ -1,72 +1,62 @@
-# Texas Hold'em – Handbewertung & Gewinnwahrscheinlichkeit (Aufgabe 3, 5 Punkte)
+# Texas Hold'em – Handbewertung & Gewinnwahrscheinlichkeit
 
-Entwickelt mit **Spec-Driven Development (SDD)**:
+Kleines Go-Backend, das Poker-Hände nach Texas-Hold'em-Regeln bewertet, Hände miteinander vergleicht und
+die Gewinnwahrscheinlichkeit einer Starthand gegen beliebig viele Gegner schätzt. Dazu gibt es eine schlanke
+Web-Oberfläche, die nur über die HTTP-API mit dem Backend spricht.
 
-- **README.md** (diese Datei) = *Spezifikation*: **was** das System können muss (Anforderungen mit IDs + Akzeptanzkriterien).
-- **CLAUDE.md** = *Arbeitsanweisung*: **wie** entwickelt wird (Stack, Architektur, Konventionen, Workflow).
-
-Tests tragen die Anforderungs-ID im Namen (z. B. `TestH3_StraightWithLowAce`).
-
-Grundlage: Tafelbild + Folien „Bewertung einer Hand nach Texas Hold'em Regeln“ (2026-11-30). Tafeltext:
-
-> **Aufgabe 3: Texas Hold'em Backend in Go** (5 Punkte)
-> – Variante ohne 2-dim. Array / mit 2-d. Array + Vergleich  3P (→ VL)
-> – calcWinProb(↓ playerCards, ↓ talon, ↓ noOfPlayers) ↑ 0..1 (float)  2P
-
-| Tafel | Inhalt | Punkte | Anforderungen |
-|---|---|---|---|
-| Variante ohne / mit 2-dim. Array + Vergleich (→ VL) | Handbewertung zweimal implementieren und vergleichen; die 2-dim. Variante wie in der Vorlesung (Folien) | 3 | H1–H5 |
-| `calcWinProb(playerCards, talon, noOfPlayers) → 0..1 (float)` | Gewinnwahrscheinlichkeit | 2 | H6 |
-| (Zusatz) | kleine Web-Oberfläche, vom Backend getrennt | – | H7, H8 |
-
----
+Diese README ist die Spezifikation des Projekts: Jede Anforderung hat eine ID (`H1` … `H8`) und
+Akzeptanzkriterien. Die Tests tragen die ID im Namen (z. B. `TestH6_PocketAcesHeadsUp`), damit man vom
+Code zur Anforderung und zurück findet. Wie entwickelt wird (Stack, Struktur, Konventionen), steht in `CLAUDE.md`.
 
 ## Schnellstart
 
 ```bash
 cd backend
 go test ./...                      # alle Tests
-go test -bench . ./internal/eval   # Laufzeitvergleich der Varianten (H5)
-go run .                           # API auf http://localhost:8080  (PORT=9000 überschreibt)
+go test -bench . ./internal/eval   # Laufzeitvergleich der beiden Bewertungs-Implementierungen
+go run .                           # API auf http://localhost:8080 (Port über PORT=… änderbar)
 
-cd ../frontend && python -m http.server 5173   # UI auf http://localhost:5173
+cd ../frontend
+python -m http.server 5173         # Oberfläche auf http://localhost:5173
 ```
 
-Keine externen Abhängigkeiten, nur Go ≥ 1.22 (Standardbibliothek).
+Voraussetzung ist nur Go ≥ 1.22. Es gibt keine externen Abhängigkeiten.
 
----
-
-## Glossar
+## Begriffe
 
 | Begriff | Bedeutung |
 |---|---|
-| **Card** | Karte aus `Suit` (Farbe: Club, Diamond, Heart, Spade) und `Rank` (Wert: Two … Ace) |
-| **Hand** | 5 Karten, die bewertet werden |
-| **playerCards** | die 2 verdeckten Karten (Hole Cards) des eigenen Spielers |
-| **talon** | die offenen Gemeinschaftskarten (Board): 0, 3, 4 oder 5 Karten |
-| **HandVal** | Aufzähltyp der Handkategorie (Folie 5) |
-| **cardsCalculator** | 2-dim. Array `[5][14]int`: Zeilen = Suit (+ Σ-Zeile 4), Spalten = Rank (+ Σ-Spalte 13) (Folien 8–11) |
-| **Kicker** | Beikarte, die bei gleicher Kategorie entscheidet (Norvig: `<7, 14, 12>` = Vierling Asse, Kicker Dame) |
+| **Card** | Karte aus `Suit` (Club, Diamond, Heart, Spade) und `Rank` (Two … Ace) |
+| **Hand** | genau 5 Karten, die bewertet werden |
+| **playerCards** | die 2 verdeckten Karten des eigenen Spielers (Hole Cards) |
+| **talon** | die offenen Gemeinschaftskarten (Board): 0 (Preflop), 3 (Flop), 4 (Turn) oder 5 (River) |
+| **HandVal** | Kategorie einer Hand, von `HIGHCARD` bis `ROYALFLUSH` |
+| **cardsCalculator** | Zähltabelle `[5][14]int`: Zeilen = Farben + Summenzeile, Spalten = Ränge + Summenspalte |
+| **Kicker** | Beikarte, die bei gleicher Kategorie entscheidet |
 
----
-
-## Spezifikation
+## Anforderungen
 
 ### H1 Datenmodell
-- `Suit` (Club, Diamond, Heart, Spade), `Rank` (Two … Ace), `Card{Suit, Rank}`.
-- `HandVal` als Aufzähltyp (`iota`) exakt in der Reihenfolge von Folie 5: `HighCard, OnePair, TwoPairs, ThreeOfAKind, Straight, Flush, FullHouse, Poker, StraightFlush, RoyalFlush, NotValid`; `String()` liefert die Folien-Namen (`"TWOPAIRS"` …).
-- Struct `Hand` mit Feld `handVal HandVal`, initial `NotValid` (Folie 6), Methode `HandVal()` berechnet und speichert den Wert.
-- Kurzschreibweise zum Parsen und Ausgeben: `"AS"` = Ass Pik, `"TD"` = 10 Karo, `"7H"`, `"2C"`.
-- Akzeptanz: Eine Hand mit ≠ 5 Karten oder mit doppelten Karten liefert `NotValid`.
+- `Suit`, `Rank` und `Card{Suit, Rank}` als einfache Werttypen.
+- `HandVal` als Aufzählung in aufsteigender Wertigkeit: `HighCard, OnePair, TwoPairs, ThreeOfAKind, Straight, Flush, FullHouse, Poker, StraightFlush, RoyalFlush`, dazu `NotValid` für ungültige Hände. `String()` liefert die Großbuchstaben-Namen (`"TWOPAIRS"`), die auch in der API verwendet werden.
+- `Hand` merkt sich ihre Bewertung im Feld `handVal`. Bis zur ersten Bewertung steht es auf `NotValid`; `HandVal()` rechnet beim ersten Aufruf und liefert danach den gespeicherten Wert.
+- Karten werden in Kurzschreibweise gelesen und ausgegeben: `"AS"` = Ass Pik, `"TD"` = Zehn Karo, `"7H"`, `"2C"`. Kleinbuchstaben und `"10"` statt `"T"` werden beim Einlesen akzeptiert.
+- Akzeptanz: Eine Hand mit mehr oder weniger als 5 Karten oder mit doppelten Karten ergibt `NotValid`.
 
-### H2 Bewertung – Variante A **ohne** 2-dim. Array
-- Implementiert das Interface `Evaluator` nur mit 1-dim. Strukturen (z. B. Zähl-Array pro Rank, sortierte Ränge).
-- Liefert `HandVal` und die Tie-Break-Ränge (siehe H4).
+### H2 Bewertung über Sortieren und Gruppieren
+- Implementiert das Interface `Evaluator` ohne zweidimensionale Datenstrukturen: Ränge sortieren, gleiche Ränge zu Gruppen zusammenfassen. Das Muster der Gruppengrößen (4-1, 3-2, 3-1-1, 2-2-1, …) bestimmt die Kategorie; Flush und Straße werden separat geprüft.
+- Liefert neben `HandVal` die Ränge für den Tie-Break (siehe H4).
+- Dient als unabhängige zweite Implementierung, gegen die H3 geprüft wird (siehe H5).
 
-### H3 Bewertung – Variante B **mit** 2-dim. Array
-- Implementiert `Evaluator` mit `cardsCalculator [5][14]int` wie auf Folien 10–11 (inkl. Zeilen- und Spaltensummen).
-- Prüfmethoden wie auf den Folien: `isPoker()` (Spaltensumme == 4), `isFlush()` (Zeilensumme == 5), `isStraight()` (Σ-Zeile als String mit Ass vorne und hinten, `strings.Contains(…, "11111")`), dazu analog `isFullHouse()`, `isThreeOfAKind()`, `isTwoPairs()`, `isOnePair()`, `isStraightFlush()`, `isRoyalFlush()`.
-- Akzeptanz (beide Varianten), Beispiele der Folien:
+### H3 Bewertung über eine Zähltabelle (Standard)
+- Implementiert `Evaluator` mit `cardsCalculator [5][14]int`. Jede Karte erhöht ihre Zelle sowie die Zeilen- und Spaltensumme; die Kategorie wird an den Summen abgelesen.
+- Jede Regel ist eine eigene, kleine Prüfmethode:
+  - `isPoker()`: eine Spaltensumme ist 4
+  - `isFlush()`: eine Zeilensumme ist 5
+  - `isStraight()`: die Summenzeile als Ziffernfolge, mit der Anzahl der Asse vorne und hinten, enthält `"11111"`. So wird das Ass auch als 1 erkannt.
+  - analog `isFullHouse()`, `isThreeOfAKind()`, `isTwoPairs()`, `isOnePair()`, `isStraightFlush()`, `isRoyalFlush()`
+- Das ist die Standard-Implementierung im Backend, weil jede Regel für sich lesbar und testbar ist.
+- Akzeptanz (gilt für H2 und H3):
   - 6♠ 6♣ 10♣ 10♦ K♦ → `TWOPAIRS`
   - K♣ K♥ K♠ 10♣ 10♠ → `FULLHOUSE`
   - 8♣ 8♦ 8♥ 8♠ Q♣ → `POKER`
@@ -74,85 +64,94 @@ Keine externen Abhängigkeiten, nur Go ≥ 1.22 (Standardbibliothek).
   - 2♦ 3♣ 4♠ 5♦ 6♣ → `STRAIGHT`
   - 5♣ 6♣ 7♣ 8♣ 9♣ → `STRAIGHTFLUSH`
   - 10♣ J♣ Q♣ K♣ A♣ → `ROYALFLUSH`
-  - A 2 3 4 5 (gemischte Farben) → `STRAIGHT` (Ass als 1); Q K A 2 3 → **kein** Straight.
+  - A 2 3 4 5 in gemischten Farben → `STRAIGHT` (Ass als 1); A 2 3 4 5 in einer Farbe → `STRAIGHTFLUSH`, nicht `ROYALFLUSH`
+  - Q K A 2 3 → keine Straße („um die Ecke“ gibt es nicht)
 
-### H4 Vergleich zweier Hände
-- `Hand.Compare(other Hand) int` (−1/0/1): zuerst `HandVal`, bei Gleichstand die Tie-Break-Ränge (Norvig-Tupel).
-- Texas Hold'em: es zählt die **beste 5-Karten-Hand aus bis zu 7 Karten** (2 playerCards + talon): `BestHand(cards []Card) Hand` für 5–7 Karten.
-- Akzeptanz: Paar Asse > Paar Könige; gleiches Paar → höherer Kicker gewinnt; Wheel (A-2-3-4-5) < 2-3-4-5-6; gleiche Wertigkeit in anderen Farben → 0.
-
-### H5 Vergleich der beiden Varianten
-- **Korrektheit:** Test lässt beide Varianten über **alle 2 598 960** 5-Karten-Hände laufen. Akzeptanz: beide liefern für jede Hand dasselbe Ergebnis, und die Häufigkeiten stimmen:
-  Royal Flush 4, Straight Flush 36, Poker 624, Full House 3 744, Flush 5 108, Straight 10 200, Drilling 54 912, Zwei Paare 123 552, Ein Paar 1 098 240, High Card 1 302 540.
-- **Laufzeit:** Go-Benchmarks (`BenchmarkVariantA`, `BenchmarkVariantB`) über dieselben Hände.
-- **Diskussion:** Abschnitt „Vergleich der Varianten“ unten (Lesbarkeit, Erweiterbarkeit, Laufzeit, Speicher).
-
-### H6 `calcWinProb(playerCards, talon, noOfPlayers)` → `float32` 0..1 (2 P)
-- Signatur: `func CalcWinProb(playerCards, talon []Card, noOfPlayers int) (float32, error)`.
-- Eingaben: genau 2 playerCards, 0/3/4/5 talon-Karten, `noOfPlayers` 2–10 (inkl. eigener Spieler), keine doppelten Karten, sonst Fehler `ErrValidation`.
-- Verfahren: **Monte-Carlo-Simulation**: fehlende talon-Karten und die Hole Cards der Gegner werden zufällig aus dem Restdeck gezogen, Standard 100 000 Durchläufe (Zufallsquelle injizierbar für deterministische Tests; parallel in 16 festen Teilen, Ergebnis bei gleichem Seed identisch).
-- Wertung: Sieg = 1, Unentschieden mit k Spielern = 1/k (Split Pot), Niederlage = 0.
+### H4 Hände vergleichen
+- `(*Hand).Compare(other *Hand) int` liefert −1, 0 oder 1. Verglichen wird zuerst die Kategorie, bei Gleichstand die Tie-Break-Ränge in absteigender Wichtigkeit, z. B. für Vierling Asse mit Dame: `(POKER, A, Q)`.
+- Im Spiel zählt die beste 5-Karten-Hand aus bis zu 7 Karten (2 eigene + Board): `BestHand(cards []Card, ev Evaluator) (*Hand, error)` für 5–7 Karten.
 - Akzeptanz:
-  - Ergebnis immer in `[0, 1]`.
-  - A♠ A♥ gegen 1 Gegner, leerer talon: ≈ 0,85 (± 0,01).
-  - 7♣ 2♦ gegen 1 Gegner, leerer talon: ≈ 0,35 (± 0,01).
-  - Royal Flush komplett im talon → exakt 1/n bei n Spielern (alle splitten).
-  - Mehr Gegner → niedrigere Wahrscheinlichkeit (AA: 2 Spieler > 6 Spieler).
+  - Paar Asse schlägt Paar Könige; bei gleichem Paar gewinnt der höhere Kicker.
+  - Bei zwei Paaren entscheidet das höhere Paar; beim Full House zuerst der Drilling.
+  - Die niedrigste Straße A-2-3-4-5 verliert gegen 2-3-4-5-6.
+  - Gleiche Ränge in anderen Farben ergeben 0 (Split).
+  - Aus 7 Karten wird z. B. bei drei Paaren die Kombination aus den zwei höchsten Paaren plus bestem Kicker gewählt.
 
-### H7 HTTP-API (Backend, eigenständig)
-- `POST /api/evaluate` `{ "cards": ["AS","KS",…] }` (5–7 Karten) → `{ "handVal": "FLUSH", "best": [...], "variantA": "...", "variantB": "..." }`
-- `POST /api/compare` `{ "a": [...], "b": [...] }` (je 5–7 Karten) → `{ "winner": "a" | "b" | "tie", "handValA": ..., "handValB": ..., "bestA": [...], "bestB": [...] }`
+### H5 Die beiden Implementierungen gegeneinander prüfen
+- Ein Test bewertet **alle 2 598 960** möglichen 5-Karten-Hände mit H2 und H3.
+- Akzeptanz: Beide liefern für jede Hand dasselbe Ergebnis (Kategorie und Tie-Break), und die Häufigkeiten entsprechen den bekannten Werten:
+  Royal Flush 4, Straight Flush 36, Poker 624, Full House 3 744, Flush 5 108, Straße 10 200, Drilling 54 912, Zwei Paare 123 552, Ein Paar 1 098 240, High Card 1 302 540.
+- Benchmarks `BenchmarkH5_VariantA` (H2) und `BenchmarkH5_VariantB` (H3) messen die Laufzeit über dieselben Hände. Ergebnisse und Einordnung stehen unten unter „Design-Notizen“.
+
+### H6 Gewinnwahrscheinlichkeit
+- `func CalcWinProb(playerCards, talon []Card, noOfPlayers int) (float32, error)` liefert einen Wert zwischen 0 und 1.
+- Eingaben: genau 2 eigene Karten, 0/3/4/5 Board-Karten, 2–10 Spieler (einschließlich des eigenen). Keine Karte darf doppelt vorkommen. Andernfalls gibt die Funktion einen Fehler zurück, der `ErrValidation` umschließt.
+- Verfahren: Monte-Carlo-Simulation mit 100 000 Durchläufen. Pro Durchlauf werden die fehlenden Board-Karten und je 2 Karten pro Gegner zufällig aus dem Restdeck gezogen.
+- Wertung je Durchlauf: Sieg = 1, Unentschieden mit k Spielern = 1/k (Split Pot), Niederlage = 0.
+- Die Zufallsquelle ist injizierbar. Die Simulation läuft parallel in einer festen Anzahl von Teilen, damit dasselbe Seed unabhängig von der CPU-Anzahl dasselbe Ergebnis liefert.
+- Akzeptanz:
+  - Das Ergebnis liegt immer in `[0, 1]`.
+  - A♠ A♥ gegen 1 Gegner, ohne Board: ≈ 0,85 (± 0,01)
+  - 7♣ 2♦ gegen 1 Gegner, ohne Board: ≈ 0,35 (± 0,01)
+  - Royal Flush komplett auf dem Board → genau 1/n bei n Spielern (alle splitten)
+  - Eigener Royal Flush → genau 1
+  - Mehr Gegner → niedrigere Wahrscheinlichkeit (AA mit 2 Spielern > AA mit 6 Spielern)
+  - Antwortzeit im normalen Betrieb unter 1 Sekunde, auch bei 10 Spielern
+
+### H7 HTTP-API
+- `POST /api/evaluate` `{ "cards": ["AS","KS",…] }` mit 5–7 Karten → `{ "handVal": "FLUSH", "best": [...], "variantA": "...", "variantB": "..." }`. `variantA`/`variantB` zeigen das Ergebnis beider Implementierungen und dienen zur Kontrolle.
+- `POST /api/compare` `{ "a": [...], "b": [...] }` mit je 5–7 Karten → `{ "winner": "a" | "b" | "tie", "handValA": ..., "handValB": ..., "bestA": [...], "bestB": [...] }`
 - `POST /api/winprob` `{ "playerCards": [...], "talon": [...], "noOfPlayers": 4 }` → `{ "winProb": 0.312 }`
-- Fehlerhafte Eingabe → 400 mit deutscher Fehlermeldung `{ "error": "…" }`. CORS erlaubt, damit das Frontend separat laufen kann.
+- Ungültige Eingaben ergeben HTTP 400 mit `{ "error": "…" }` und einer deutschen, für Nutzer verständlichen Meldung.
+- CORS ist offen, weil das Frontend getrennt ausgeliefert wird.
 
-### H8 Web-Oberfläche (Frontend, getrennt vom Backend)
-- Eigener Ordner `frontend/`, reines HTML/CSS/JS, spricht **nur** über die API (H7).
-- Kartenauswahl per Klick (52 Karten), Zuordnung zu „Meine Karten“ (2) und „Talon“ (0–5), Spielerzahl 2–10.
-- Komfort: „Zufällig austeilen“ (2 + Flop), „Nächste Karte“ (Preflop → Flop → Turn → River), „Zurücksetzen“; Karte im Platz anklicken = entfernen.
-- Anzeige: beste Hand + `HandVal` (beide Varianten), Gewinnwahrscheinlichkeit in %; Berechnung automatisch bei jeder Änderung.
+### H8 Web-Oberfläche
+- Liegt in einem eigenen Ordner `frontend/`: reines HTML/CSS/JS ohne Build-Schritt. Alle Ergebnisse kommen von der API (H7); Bewertungslogik gibt es im Frontend nicht.
+- Karten werden per Klick aus allen 52 Karten gewählt und landen in „Meine Karten“ (2) oder „Talon“ (bis 5). Ein Klick auf eine gelegte Karte nimmt sie wieder weg. Die Spielerzahl ist zwischen 2 und 10 einstellbar.
+- „Zufällig austeilen“ legt 2 eigene Karten und den Flop. „Nächste Karte“ deckt Schritt für Schritt auf: Preflop → Flop → Turn → River. „Zurücksetzen“ leert den Tisch.
+- Bei jeder Änderung wird automatisch neu gerechnet. Angezeigt werden die beste Hand mit Kategorie (beide Implementierungen) und die Gewinnwahrscheinlichkeit in Prozent.
 - Ist das Backend nicht erreichbar, zeigt die Kopfzeile das an.
 
----
-
 ## Entscheidungen
-- **Go** (Tafel: „Backend in Go“); Folien-Bezeichner (`handVal`, `cardsCalculator`, `isPoker`, `talon`, `noOfPlayers`) werden übernommen.
-- **„Vergleich“** = beides: Hand gegen Hand (H4) **und** Variante A gegen B (H5).
-- **Split Pot** zählt anteilig (1/k).
-- **Rückgabetyp** `float32`, wie „float“ an der Tafel.
 
-- **„B.P. (→ VL)“** an der Tafel = **3 Punkte**, „→ VL“ = wie in der Vorlesung (Folien). Zusammen mit den 2 Punkten für `calcWinProb` ergibt das die 5 Punkte der Aufgabe.
+- **Zwei Bewertungs-Implementierungen.** Die Tabellen-Variante (H3) ist die lesbare Referenz. Die Gruppierungs-Variante (H2) ist unabhängig davon geschrieben, sodass der Vollvergleich in H5 Fehler in beiden aufdecken würde.
+- **Monte Carlo statt exakter Aufzählung.** Exakt aufzählen ist ab drei Spielern vor dem Flop nicht mehr in akzeptabler Zeit machbar. 100 000 Durchläufe ergeben eine Standardabweichung unter 0,002, was für die Anzeige reicht.
+- **Split Pot zählt anteilig.** Das entspricht der üblichen Definition von Equity und sorgt dafür, dass sich die Werte aller Spieler zu 1 addieren.
+- **`float32` als Rückgabetyp.** Mehr Genauigkeit liefert die Simulation ohnehin nicht.
+- **Frontend getrennt vom Backend.** Die API soll auch ohne Oberfläche nutzbar bleiben, und das Frontend lässt sich austauschen.
 
 ## Umsetzungsstatus
 
 | ID | Status | Umsetzung | Tests |
 |---|---|---|---|
 | H1 | ✅ | `internal/card/card.go`, `internal/eval/handval.go`, `hand.go` | `TestH1_*` |
-| H2 | ✅ | `internal/eval/simple.go` (`SimpleEvaluator`) | `TestH3_SlideExamples` (beide Varianten) |
-| H3 | ✅ | `internal/eval/array.go` (`ArrayEvaluator`, `cardsCalculator`) | `TestH3_SlideExamples` |
+| H2 | ✅ | `internal/eval/simple.go` (`SimpleEvaluator`) | `TestH3_ReferenceHands` (prüft beide Implementierungen) |
+| H3 | ✅ | `internal/eval/array.go` (`ArrayEvaluator`, `cardsCalculator`) | `TestH3_ReferenceHands` |
 | H4 | ✅ | `Hand.Compare`, `Score.Compare`, `BestHand` | `TestH4_*` |
 | H5 | ✅ | Vollaufzählung + Benchmarks in `internal/eval/eval_test.go` | `TestH5_AllHandsBothVariantsAgree`, `BenchmarkH5_*` |
 | H6 | ✅ | `internal/prob/winprob.go` (`CalcWinProb`) | `TestH6_*` |
 | H7 | ✅ | `internal/handler/handler.go`, `main.go` | `TestH7_*` |
 | H8 | ✅ | `frontend/` | manuell |
 
-## Vergleich der Varianten
+## Design-Notizen: Gruppieren vs. Zähltabelle
 
-Gemessen auf einem i9-13900H, Go 1.27 (`go test -bench . ./internal/eval`):
+Gemessen auf einem i9-13900H mit Go 1.27 (`go test -bench . ./internal/eval`):
 
-| | Variante A – ohne 2-dim. Array | Variante B – mit 2-dim. Array |
+| | Gruppieren (H2, `SimpleEvaluator`) | Zähltabelle (H3, `ArrayEvaluator`) |
 |---|---|---|
-| Idee | Ränge sortieren, Gruppen gleicher Ränge bilden, Muster der Gruppengrößen (4-1, 3-2, 3-1-1, …) bestimmt die Kategorie (Norvig) | Karten in `cardsCalculator[5][14]` zählen, Kategorie an Zeilen-/Spaltensummen ablesen (Folien) |
-| Korrektheit | alle 2 598 960 Hände identisch bewertet, Häufigkeiten stimmen | ← gleich |
-| Laufzeit alle 2 598 960 Hände | ≈ 0,13 s (≈ 48 ns/Hand) | ≈ 0,52 s (≈ 200 ns/Hand) |
-| Speicher je Bewertung | 0 Allokationen | 0 Allokationen |
-| `calcWinProb` (100 000 Spiele, 6 Spieler) | ≈ 0,12 s | ≈ 0,32 s |
-| Lesbarkeit | kompakt, aber die Muster-Logik muss man „kennen“ | sehr anschaulich: jede Regel ist eine eigene kleine Methode (`isPoker`, `isFlush`, …), direkt aus der Tabelle ablesbar |
-| Erweiterbarkeit | neue Regeln = neues Gruppenmuster | neue Regeln = neue `is…`-Methode; die Tabelle liefert Farb- **und** Rangsummen gleichzeitig |
+| Idee | Ränge sortieren, gleiche Ränge gruppieren; das Muster der Gruppengrößen bestimmt die Kategorie | Karten in `cardsCalculator[5][14]` zählen und die Kategorie an Zeilen- und Spaltensummen ablesen |
+| Korrektheit | alle 2 598 960 Hände identisch bewertet, Häufigkeiten stimmen | identisch |
+| Alle 2 598 960 Hände | ≈ 0,13 s (≈ 48 ns pro Hand) | ≈ 0,52 s (≈ 200 ns pro Hand) |
+| Allokationen pro Bewertung | 0 | 0 |
+| `CalcWinProb` (100 000 Spiele, 6 Spieler) | ≈ 0,12 s | ≈ 0,32 s |
+| Lesbarkeit | kompakt, aber man muss die Muster-Logik kennen | jede Regel ist eine eigene `is…`-Methode und direkt an der Tabelle nachvollziehbar |
+| Erweiterbarkeit | neue Regel = neues Gruppenmuster | neue Regel = neue `is…`-Methode; die Tabelle liefert Farb- und Rangsummen gleichzeitig |
 
-**Fazit:** Beide Varianten liefern exakt dieselben Ergebnisse (inkl. Kicker). Variante B ist didaktisch klarer und
-näher an den Regeln formuliert. Variante A ist schneller (≈ 4× bei der reinen Bewertung, ≈ 2,5–3× in `calcWinProb`), weil sie kein 70-Felder-Array füllen und
-mehrfach durchlaufen muss und Straßen ohne String-Aufbau erkennt. Standard im Backend ist Variante B (Aufgabe),
-für `calcWinProb` ließe sich A per `Simulator{Evaluator: eval.SimpleEvaluator{}}` einsetzen.
+**Fazit:** Beide liefern exakt dieselben Ergebnisse, Kicker eingeschlossen. Die Zähltabelle ist leichter zu lesen
+und zu prüfen und bleibt deshalb Standard. Das Gruppieren ist schneller (≈ 4× bei der reinen Bewertung,
+≈ 2,5–3× in `CalcWinProb`), weil es keine 70-Felder-Tabelle füllen und mehrfach durchlaufen muss und Straßen
+ohne Umweg über einen String erkennt. Sollte die Simulation zu langsam werden, lässt sie sich mit
+`Simulator{Evaluator: eval.SimpleEvaluator{}}` umstellen.
 
-Kontrollwerte `calcWinProb` (100 000 Spiele, Seed fest): A♠ A♥ gegen 1 Gegner 0,853 · 7♣ 2♦ gegen 1 Gegner 0,348 ·
+Referenzwerte `CalcWinProb` (100 000 Spiele, fester Seed): A♠ A♥ gegen 1 Gegner 0,853 · 7♣ 2♦ gegen 1 Gegner 0,348 ·
 A♠ A♥ gegen 5 Gegner 0,493 · A♠ K♠ gegen 9 Gegner 0,206.

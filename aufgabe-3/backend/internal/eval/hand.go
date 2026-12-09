@@ -9,7 +9,7 @@ import (
 // HandSize ist die Anzahl Karten einer bewerteten Hand.
 const HandSize = 5
 
-// Score ist das Ergebnis einer Bewertung als Norvig-Tupel (Folie 3):
+// Score ist das Ergebnis einer Bewertung als Tupel (nach Peter Norvig):
 // zuerst die Kategorie, dann die Tie-Break-Ränge in absteigender Wichtigkeit.
 // Beispiel Vierling Asse mit Dame: {Poker, [Ace, Queen]}.
 type Score struct {
@@ -60,7 +60,7 @@ func valid(cards []card.Card) bool {
 	return len(cards) == HandSize && card.CheckDistinct(cards) == nil
 }
 
-// Hand ist eine Hand aus 5 Karten (Folien 6–7). handVal ist NotValid,
+// Hand ist eine Hand aus 5 Karten. handVal ist NotValid,
 // bis die Hand bewertet wurde.
 type Hand struct {
 	cards     []card.Card

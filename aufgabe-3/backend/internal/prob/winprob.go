@@ -27,8 +27,7 @@ type Simulator struct {
 	Evaluator  eval.Evaluator
 }
 
-// CalcWinProb ist die Funktion von der Tafel:
-// calcWinProb(↓playerCards, ↓talon, ↓noOfPlayers) ↑ 0..1 (float).
+// CalcWinProb liefert die Gewinnwahrscheinlichkeit (0..1) der eigenen Hand.
 // Sie nutzt 100 000 Durchläufe, die Standard-Variante und zufälligen Seed.
 func CalcWinProb(playerCards, talon []card.Card, noOfPlayers int) (float32, error) {
 	sim := Simulator{Iterations: DefaultIterations, Evaluator: eval.Default()}

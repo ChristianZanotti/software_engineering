@@ -5,7 +5,7 @@
 //   - ArrayEvaluator:  Variante B, mit cardsCalculator [5][14]int (H3)
 package eval
 
-// HandVal ist die Kategorie einer Hand, aufsteigend nach Wertigkeit (Folie 5).
+// HandVal ist die Kategorie einer Hand, aufsteigend nach Wertigkeit.
 type HandVal int
 
 const (
@@ -27,7 +27,7 @@ var handValNames = [...]string{
 	"FLUSH", "FULLHOUSE", "POKER", "STRAIGHTFLUSH", "ROYALFLUSH", "NOTVALID",
 }
 
-// String liefert den Namen wie auf Folie 5 (z. B. "FULLHOUSE").
+// String liefert den Namen in Großbuchstaben (z. B. "FULLHOUSE"), wie in der API.
 func (v HandVal) String() string {
 	if v < HighCard || v > NotValid {
 		return "NOTVALID"

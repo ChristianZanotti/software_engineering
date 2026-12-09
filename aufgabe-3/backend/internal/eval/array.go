@@ -8,7 +8,7 @@ import (
 
 // ArrayEvaluator ist Variante B (H3): Bewertung MIT 2-dim. Array.
 //
-// Die Karten werden in cardsCalculator [5][14]int gezählt (Folien 8–11):
+// Die Karten werden in cardsCalculator [5][14]int gezählt:
 //
 //	         2  3  4 … K  A | Σ        Zeile 4    = Anzahl je Rang (Spaltensummen)
 //	C (0)    .  .  . … .  . | [0][13]  Spalte 13  = Anzahl je Farbe (Zeilensummen)
@@ -25,7 +25,7 @@ const (
 	sumCol = 13 // Spalte mit den Zeilensummen (Anzahl je Farbe)
 )
 
-// cardsCalculator ist die Tabelle von Folie 10.
+// cardsCalculator ist die Zähltabelle: Zeilen = Farben + Σ, Spalten = Ränge + Σ.
 type cardsCalculator [card.NumSuits + 1][card.NumRanks + 1]int
 
 func newCardsCalculator(cards []card.Card) cardsCalculator {
@@ -96,7 +96,7 @@ func (c *cardsCalculator) countOfRankSums(n int) int {
 	return k
 }
 
-// isPoker: eine Spaltensumme ist 4 (Folie 14).
+// isPoker: eine Spaltensumme ist 4.
 func (c *cardsCalculator) isPoker() bool {
 	for col := 0; col < card.NumRanks; col++ {
 		if c[sumRow][col] == 4 {
@@ -106,7 +106,7 @@ func (c *cardsCalculator) isPoker() bool {
 	return false
 }
 
-// isFlush: eine Zeilensumme ist 5 (Folie 16).
+// isFlush: eine Zeilensumme ist 5.
 func (c *cardsCalculator) isFlush() bool {
 	for row := 0; row < card.NumSuits; row++ {
 		if c[row][sumCol] == 5 {
@@ -117,7 +117,7 @@ func (c *cardsCalculator) isFlush() bool {
 }
 
 // sumOfColsStr ist die Σ-Zeile als String, mit der Anzahl der Asse als
-// erste und letzte Ziffer (Folie 18), z. B. "0" + "1111100000000".
+// erste und letzte Ziffer (damit das Ass auch als 1 zählt), z. B. "0" + "1111100000000".
 func (c *cardsCalculator) sumOfColsStr() []byte {
 	var b [card.NumRanks + 1]byte
 	b[0] = byte('0' + c[sumRow][card.Ace])
@@ -139,7 +139,7 @@ func (c *cardsCalculator) straightTop() (card.Rank, bool) {
 	return card.Rank(i + 3), true
 }
 
-// isStraight: die Σ-Zeile enthält "11111" (Folie 18).
+// isStraight: die Σ-Zeile enthält "11111".
 func (c *cardsCalculator) isStraight() bool {
 	_, ok := c.straightTop()
 	return ok

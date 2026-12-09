@@ -12,7 +12,7 @@ import (
 var ErrValidation = errors.New("ungültige Eingabe")
 
 // Suit ist die Farbe einer Karte. Der Wert ist zugleich die Zeile im
-// cardsCalculator (Folie 10): Club=0, Diamond=1, Heart=2, Spade=3.
+// cardsCalculator: Club=0, Diamond=1, Heart=2, Spade=3.
 type Suit int
 
 const (
@@ -31,7 +31,7 @@ const suitChars = "CDHS"
 func (s Suit) String() string { return string(suitChars[s]) }
 
 // Rank ist der Wert einer Karte. Der Wert ist zugleich die Spalte im
-// cardsCalculator (Folie 10): Two=0 … Ace=12.
+// cardsCalculator: Two=0 … Ace=12.
 type Rank int
 
 const (

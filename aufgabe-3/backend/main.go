@@ -1,4 +1,4 @@
-// Texas Hold'em Backend (Aufgabe 3): HTTP-API für Handbewertung und calcWinProb.
+// Texas Hold'em Backend: HTTP-API für Handbewertung und calcWinProb.
 // Das Frontend liegt separat in ../frontend und spricht nur über diese API.
 package main
 

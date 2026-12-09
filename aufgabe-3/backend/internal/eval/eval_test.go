@@ -11,7 +11,7 @@ var variants = map[string]Evaluator{
 	"B_mit2D":  ArrayEvaluator{},
 }
 
-func TestH1_HandValNamesAsOnSlide(t *testing.T) {
+func TestH1_HandValNames(t *testing.T) {
 	want := []string{"HIGHCARD", "ONEPAIR", "TWOPAIRS", "THREEOFAKIND", "STRAIGHT",
 		"FLUSH", "FULLHOUSE", "POKER", "STRAIGHTFLUSH", "ROYALFLUSH", "NOTVALID"}
 	for i, w := range want {
@@ -47,27 +47,27 @@ func TestH1_InvalidHands(t *testing.T) {
 	}
 }
 
-func TestH3_SlideExamples(t *testing.T) {
+func TestH3_ReferenceHands(t *testing.T) {
 	cases := []struct {
 		cards string
 		want  HandVal
 	}{
-		{"6S 6C TC TD KD", TwoPairs},      // Folie 7, 9, 12
-		{"KC KH KS TC TS", FullHouse},     // Folie 11
-		{"8C 8D 8H 8S QC", Poker},         // Folie 13
-		{"QC 8C 6C 4C 3C", Flush},         // Folie 15
-		{"2D 3C 4S 5D 6C", Straight},      // Folie 17
-		{"5C 6C 7C 8C 9C", StraightFlush}, // Folie 19
-		{"TC JC QC KC AC", RoyalFlush},    // Folie 4
+		{"6S 6C TC TD KD", TwoPairs},
+		{"KC KH KS TC TS", FullHouse},
+		{"8C 8D 8H 8S QC", Poker},
+		{"QC 8C 6C 4C 3C", Flush},
+		{"2D 3C 4S 5D 6C", Straight},
+		{"5C 6C 7C 8C 9C", StraightFlush},
+		{"TC JC QC KC AC", RoyalFlush},
 		{"AH 2C 3D 4S 5H", Straight},      // Ass als 1 (Wheel)
 		{"AC 2C 3C 4C 5C", StraightFlush}, // Steel Wheel ist kein Royal Flush
 		{"QH KC AD 2S 3H", HighCard},      // kein Straight „um die Ecke“
-		{"QD QH QS 7C 2D", ThreeOfAKind},  // Folie 4
-		{"JC JS 9H 4D 2C", OnePair},       // Folie 4
-		{"AH KD 9C 7S 3H", HighCard},      // Folie 4
-		{"6H 8H QH KH AH", Flush},         // Folie 4
+		{"QD QH QS 7C 2D", ThreeOfAKind},
+		{"JC JS 9H 4D 2C", OnePair},
+		{"AH KD 9C 7S 3H", HighCard},
+		{"6H 8H QH KH AH", Flush},
 		{"9H TH JH QH KH", StraightFlush}, // höchster Straight Flush unter Royal
-		{"7H 8H 9S TD JC", Straight},      // Folie 4
+		{"7H 8H 9S TD JC", Straight},
 	}
 	for vname, ev := range variants {
 		for _, tc := range cases {
