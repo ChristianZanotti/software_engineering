@@ -2,10 +2,11 @@
 *.exe
 *.test
 *.out
-/ski-verleih/skiverleih
-/fahrrad-verleih/fahrradverleih
+/aufgabe-1/ski-verleih/skiverleih
+/aufgabe-1/fahrrad-verleih/fahrradverleih
 
 # Editor / OS
 .vscode/
 .idea/
 .DS_Store
+/aufgabe-3/backend/backend

@@ -1,20 +1,10 @@
-# Software Engineering – Verleih-Prototypen
+# Software Engineering
 
-Zwei Go-Prototypen, entwickelt mit **Spec-Driven Development** (README = Spezifikation, CLAUDE.md = Arbeitsanweisung).
+| Aufgabe | Projekt | Inhalt |
+|---|---|---|
+| 1 a + b | [`aufgabe-1/ski-verleih/`](aufgabe-1/ski-verleih/) | Ski-Verleihsystem (Go) |
+| 1 c | [`aufgabe-1/fahrrad-verleih/`](aufgabe-1/fahrrad-verleih/) | generisches Verleih-Framework mit Plugin-Architektur (Fahrrad-Plugin, Go) |
+| 3 | [`aufgabe-3/`](aufgabe-3/) | Texas Hold'em: Handbewertung (ohne/mit 2-dim. Array) + `calcWinProb` (Go-Backend, separates Web-Frontend) |
 
-| Projekt | Inhalt |
-|---|---|
-| [`ski-verleih/`](ski-verleih/) | Aufgabe 1 a + b: Ski-Verleihsystem |
-| [`fahrrad-verleih/`](fahrrad-verleih/) | Aufgabe 1 c: generisches Verleih-Framework mit Plugin-Architektur (Fahrrad-Plugin) |
-
-`Template CLAUDE.rtf` ist die gemeinsame CLAUDE.md-Vorlage für beide Projekte.
-
-## Schnellstart
-
-Voraussetzung: Go ≥ 1.22, keine externen Abhängigkeiten.
-
-```bash
-cd ski-verleih        # oder: cd fahrrad-verleih
-go run .              # http://localhost:8080
-go test ./...
-```
+Alle Projekte werden mit **Spec-Driven Development** entwickelt: `README.md` = Spezifikation, `CLAUDE.md` = Arbeitsanweisung.
+`aufgabe-1/Template CLAUDE.rtf` ist die ursprüngliche CLAUDE.md-Vorlage.
