@@ -1,68 +1,94 @@
 # Prompts
 
-Alle Prompts, mit denen dieses Projekt zusammen mit Claude Code (Modell Claude Opus 5.5) entwickelt wurde, in
-chronologischer Reihenfolge und im Wortlaut. Rückfragen von Claude und die Antworten darauf sind ebenfalls
-aufgeführt, weil sie die Spezifikation mitbestimmt haben.
+Das Projekt wurde mit Claude Code (Claude Opus 5.5) nach **Spec-Driven Development (SDD)** entwickelt:
 
-Vorgehen wie im vorherigen Projekt (`aufgabe-1/`): **Spec-Driven Development**. Die `README.md` ist die
-Spezifikation, die `CLAUDE.md` die Arbeitsanweisung für Claude. Erst wird die Spezifikation geschrieben und
-abgestimmt, dann implementiert.
+| Datei | Rolle |
+|---|---|
+| `README.md` | **Spezifikation**: was das System können muss, Anforderungen `H1`–`H8` mit Akzeptanzkriterien |
+| `CLAUDE.md` | **Arbeitsanweisung**: wie entwickelt wird (Stack, Struktur, Konventionen, Workflow) |
+| Tests `TestHx_…` | **Nachweis**: jede Anforderung ist über ihre ID im Testnamen abgesichert |
+
+Ablauf: Spezifikation schreiben → offene Punkte klären → Spezifikation freigeben → gegen die IDs implementieren
+→ verifizieren → Status und Ergebnisse in die Dokumentation zurückschreiben. Code wird erst geschrieben, wenn
+die Spezifikation steht; ändert sich eine Anforderung, wird zuerst die README angepasst.
+
+Die Prompts sind nach diesen Phasen geordnet.
 
 ---
 
-## Prompt 1: Repo vorbereiten und Aufgabe einlesen
+## Phase 0: Repository vorbereiten
 
-**Anhänge:**
-- Foto des Tafelbilds mit der Aufgabenstellung → [`docs/tafelbild.jpg`](docs/tafelbild.jpg)
-- Foliensatz „2026-11-30 2-dim.Arrays, Texas Hold'em hand eval.pdf“ (Bewertung einer Hand nach Texas-Hold'em-Regeln, `HandVal`, `cardsCalculator`, `isPoker`, `isFlush`, `isStraight`)
+> Das Repository enthält bereits ein abgeschlossenes Projekt. Verschiebe es in einen Unterordner (`aufgabe-1/`),
+> ohne die Git-Historie zu verlieren, und stelle sicher, dass dessen Tests danach weiterhin laufen.
+> Das neue Projekt bekommt einen eigenen Ordner. Wir arbeiten wieder nach Spec-Driven Development wie im
+> vorherigen Projekt. Wenn etwas unklar ist, frag nach, bevor du etwas änderst.
 
-> This is the repo of a previous exercise, shelf the current content so that i can reuse this repo for the next exercise. I provided the image of the next exercise and somne background. If anything is uncler i want you to ask before doing. In general we are doing the same development strategy as in the previous exercise
+## Phase 1: Spezifikation erstellen
 
-**Rückfragen von Claude und Antworten:**
+**Eingaben:** Anforderungsskizze [`docs/tafelbild.jpg`](docs/tafelbild.jpg) und ein Fachkonzept zur
+Handbewertung (Aufzähltyp `HandVal`, Zähltabelle `cardsCalculator[5][14]`, Prüfmethoden `isPoker`, `isFlush`,
+`isStraight`, Beispielhände).
 
-| Frage | Antwort |
-|---|---|
-| Wie soll der bisherige Inhalt (Aufgabe 1) beiseitegelegt werden? | Move to subfolder (→ `aufgabe-1/`) |
-| Welche Sprache: Java (wie in den Folien) oder Go (wie in Aufgabe 1)? | This is mentioned in the exercise description |
-| Was bedeutet „+ Vergleich“ an der Tafel? | No idea |
-| Soll es ein Frontend geben? | do a small ui, but separate the backend |
-
-Ergebnis: Aufgabe 1 nach `aufgabe-1/` verschoben; erste Fassung von `README.md` und `CLAUDE.md` (fälschlich mit Java, weil die Tafel als „Backend info“ gelesen wurde).
-
-## Prompt 2: Tafelbild korrekt lesen
-
-> It says Backend in GO... Look at the image again carefully, list the text on it, that clarifies a lot. 2 good. 3. Nah its fine
-
-(„2 good“ = „Vergleich“ meint beides: Hand gegen Hand und die beiden Varianten gegeneinander. „3. Nah its fine“ = ein Unentschieden mit k Spielern zählt als 1/k.)
-
-Ergebnis: Tafeltext transkribiert, Spezifikation und `CLAUDE.md` auf Go umgestellt.
-
-## Prompt 3: Umsetzen
-
-> go ahead
-
-Ergebnis: Spezifikation committet, danach Implementierung von H1–H8 mit Tests (beide Bewertungsvarianten, Vollvergleich aller 2 598 960 Hände, `calcWinProb`, HTTP-API, Web-Oberfläche).
-
-## Prompt 4: „B.P.“ an der Tafel klären
-
-> "B.P." means 3 Points... (-> VL) probably means like in the Vorlesung. The last row on the blackboard in the image is worth 2 Points, so they would add up to 5 (3+2)
-
-Ergebnis: Punkteverteilung in der Spezifikation festgehalten.
-
-## Prompt 5: Dokumentation umformulieren
-
-> rewrite the CLAUDE.md and README.md in a way where they look like requirements written by a human developer, not like an exercise
-
-Ergebnis: `README.md` und `CLAUDE.md` als Projektspezifikation formuliert, Bezüge auf Folien/Tafel aus Code-Kommentaren entfernt.
-
-## Prompt 6: Veröffentlichen
-
-> merge it into main and push
-
-## Prompt 7: Abgabe vorbereiten
-
-> Geben Sie ausschließlich den GitHub-Link für die nachfolgende Aufgabe ab. Das GitHub-Repo hat die Prompts und die Beschreibung des Vergleichs zu enthalten.
+> Lies die Anforderungsskizze und das Fachkonzept sorgfältig und transkribiere zuerst den Text der Skizze.
+> Erstelle daraus eine `README.md` als Spezifikation: Glossar, Anforderungen mit IDs (`H1` …) und prüfbaren
+> Akzeptanzkriterien, Schnellstart, Abschnitt „Umsetzungsstatus“. Erstelle eine `CLAUDE.md` mit Stack,
+> Ordnerstruktur, Konventionen und dem SDD-Workflow.
 >
-> Suche nach informationen hierzu in den Übergebenen materialien
+> Fachlicher Umfang:
+> - Bewertung einer 5-Karten-Hand nach Texas-Hold'em-Regeln, in zwei Varianten: ohne und mit 2-dim. Array
+>   (Zähltabelle wie im Fachkonzept), plus Vergleich
+> - `calcWinProb(playerCards, talon, noOfPlayers)` → Gewinnwahrscheinlichkeit 0..1 als `float`
+> - eine kleine Web-Oberfläche, die vom Backend getrennt ist
+>
+> Noch nichts implementieren. Liste alle Annahmen und offenen Punkte am Ende der Spezifikation auf.
 
-Ergebnis: diese Datei, die Beschreibung des Vergleichs in [`VERGLEICH.md`](VERGLEICH.md) und das Tafelbild in [`docs/`](docs/).
+## Phase 2: Offene Punkte klären
+
+> Antworten auf die offenen Punkte, bitte in die Spezifikation übernehmen:
+> 1. **Sprache:** Das Backend ist in Go, so steht es in der Skizze. Stack und Konventionen wie im vorherigen Projekt.
+> 2. **„Vergleich“:** beides: Hand gegen Hand (inkl. Kicker, beste 5 aus 7 Karten) **und** die beiden
+>    Bewertungsvarianten gegeneinander.
+> 3. **Unentschieden** in `calcWinProb`: Ein Split mit k Spielern zählt als 1/k Sieg.
+> 4. **Frontend:** klein, eigener Ordner, spricht nur über die HTTP-API mit dem Backend.
+> 5. **Gewichtung:** Die Bewertungsvarianten mit Vergleich machen 3 von 5 Teilen aus, `calcWinProb` 2 von 5;
+>    die Variante mit 2-dim. Array folgt dem Fachkonzept.
+>
+> Schreib die Entscheidungen mit Begründung in einen Abschnitt „Entscheidungen“.
+
+## Phase 3: Spezifikation freigeben und implementieren
+
+> Die Spezifikation ist freigegeben. Committe sie, dann implementiere die Anforderungen in dieser Reihenfolge:
+> H1–H5 (Modell, beide Bewertungsvarianten, Handvergleich, Vergleich der Varianten), H6 (`calcWinProb`),
+> H7 (HTTP-API), H8 (Frontend).
+>
+> Für jede Anforderung:
+> - zuerst Tests schreiben, die die Akzeptanzkriterien abbilden; Testname mit ID (`TestH3_…`)
+> - implementieren, bis die Tests grün sind
+> - `gofmt -w .`, `go vet ./...`, `go test ./...` müssen sauber sein
+> - Commit mit ID in der Message (`H6: calcWinProb per Monte-Carlo-Simulation`)
+>
+> Weicht etwas von der Spezifikation ab oder ist sie unvollständig, passe zuerst die README an und dann den Code.
+
+## Phase 4: Verifizieren
+
+> Prüfe die Umsetzung gegen die Spezifikation:
+> - Vollvergleich: beide Bewertungsvarianten über alle 2 598 960 Hände, Häufigkeiten gegen die bekannten Werte
+> - Benchmarks beider Varianten, auch innerhalb von `calcWinProb`
+> - Plausibilitätswerte von `calcWinProb` gegen bekannte Referenzwerte (z. B. A♠ A♥ heads-up ≈ 85 %)
+> - API end-to-end mit echten Requests, Frontend mindestens per Syntaxprüfung
+>
+> Trage den Umsetzungsstatus je ID mit Datei und Tests in die README ein.
+
+## Phase 5: Dokumentation schärfen
+
+> Formuliere `README.md` und `CLAUDE.md` so, dass sie wie Anforderungen eines Entwicklerteams lesen: keine Bezüge
+> auf die Herkunft der Anforderungen, stattdessen Begründungen für die Entscheidungen. Code-Kommentare und
+> Testnamen entsprechend angleichen; die Anforderungs-IDs bleiben stabil.
+
+> Beschreibe den Vergleich der beiden Bewertungsvarianten in einer eigenen Datei `VERGLEICH.md`: wie die
+> Varianten funktionieren, wie verglichen wurde, Messwerte, Bewertung nach Korrektheit, Laufzeit, Speicher,
+> Lesbarkeit, Erweiterbarkeit und Testbarkeit, Fazit. Verlinke sie aus der README. Leg die Prompts in `PROMPTS.md` ab.
+
+## Phase 6: Release
+
+> Führe den Feature-Branch in `main` zusammen und pushe.
